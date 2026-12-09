@@ -57,7 +57,7 @@ public class BuildListWidget extends AbstractListWidget<BuildListWidget.BuildEnt
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             int entryX = getX();
             int entryY = getY();
             int entryWidth = BuildListWidget.this.getRowWidth();

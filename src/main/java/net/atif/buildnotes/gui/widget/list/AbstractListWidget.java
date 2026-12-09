@@ -88,12 +88,12 @@ public abstract class AbstractListWidget<E extends AbstractListWidget.Entry<E>> 
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if (!this.visible) return;
 
         graphics.enableScissor(this.getX(), this.getY(), this.getRight(), this.getBottom());
 
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+        super.extractWidgetRenderState(graphics);
         renderCustomScrollbar(graphics);
 
         graphics.disableScissor();
@@ -163,7 +163,7 @@ public abstract class AbstractListWidget<E extends AbstractListWidget.Entry<E>> 
         long now = System.currentTimeMillis();
         if (entry == this.lastClickedEntry && (now - this.lastClickTime) <= DOUBLE_CLICK_MS) {
             Minecraft.getInstance().getSoundManager().play(
-                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)
+                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)
             );
 
             // double click detected

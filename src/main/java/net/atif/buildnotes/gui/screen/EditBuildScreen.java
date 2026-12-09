@@ -17,11 +17,12 @@ import net.atif.buildnotes.gui.widget.MultiLineTextFieldWidget;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -44,7 +45,7 @@ public class EditBuildScreen extends ScrollableScreen {
     private final Build build;
 
     // --- Image Gallery Fields ---
-    private record ImageData(Identifier textureId, int width, int height) {}
+    private record ImageData(Identifier textureId, TextureResources resources, int width, int height) {}
     private int currentImageIndex = 0;
     private final Map<String, ImageData> textureCache = new HashMap<>();
     private final Set<String> downloadingImages = new HashSet<>();
@@ -222,7 +223,7 @@ public class EditBuildScreen extends ScrollableScreen {
     }
 
     @Override
-    protected void renderContent(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    protected void renderContent(GuiGraphicsExtractor context) {
         int contentWidth = (int) (this.width * BuildScreenLayouts.CONTENT_WIDTH_RATIO);
         int contentX = (this.width - contentWidth) / 2;
         int yPos = getTopMargin();
@@ -261,7 +262,7 @@ public class EditBuildScreen extends ScrollableScreen {
                     }
                     int renderX = contentX + 2 + (boxWidth - renderWidth) / 2;
                     int renderY = yPos + 2 + (boxHeight - renderHeight) / 2;
-                    context.blit(RenderPipelines.GUI_TEXTURED, data.textureId, renderX, renderY, 0, 0, renderWidth, renderHeight, renderWidth, renderHeight);
+                    context.blit(GuiPipeline.TEXTURED, data.textureId, renderX, renderY, 0, 0, renderWidth, renderHeight, renderWidth, renderHeight);
                 } else {
                     context.centeredText(font, Component.translatable("gui.buildnotes.gallery.error").withStyle(ChatFormatting.RED), this.width / 2, yPos + galleryBoxHeight / 2 - 4, Colors.TEXT_PRIMARY);
                 }
@@ -333,16 +334,17 @@ public class EditBuildScreen extends ScrollableScreen {
                     .resolve(build.getId().toString()).resolve(fileName);
 
             if (Files.exists(imagePath)) {
-                try (InputStream stream = Files.newInputStream(imagePath)) {
-                    NativeImage image = NativeImage.read(stream);
+                try (InputStream stream = Files.newInputStream(imagePath);
+                     NativeImage image = NativeImage.read(stream)) {
 
                     Identifier textureId = Identifier.fromNamespaceAndPath(
                             Buildnotes.MOD_ID, "buildnotes_image_" + build.getId() + "_" + fileName.hashCode());
-                    DynamicTexture texture = new DynamicTexture (textureId::toString, image);
 
-                    this.minecraft.getTextureManager().register(textureId, texture);
+                    TextureResources resources = TextureResources.from2dImage(textureId::toString, image);
 
-                    ImageData data = new ImageData(textureId, image.getWidth(), image.getHeight());
+                    this.minecraft.getTextureManager().registerProvider(textureId, new ExternalTextureProvider(resources));
+
+                    ImageData data = new ImageData(textureId, resources, image.getWidth(), image.getHeight());
                     textureCache.put(fileName, data);
                     return data;
                 }
@@ -374,8 +376,13 @@ public class EditBuildScreen extends ScrollableScreen {
     public void onClose() {
         // Clean up textures to prevent memory leaks
         textureCache.values().forEach(data -> {
-            if (data != null && data.textureId != null) {
-                minecraft.getTextureManager().release(data.textureId);
+            if (data != null) {
+                if (data.textureId != null) {
+                    minecraft.getTextureManager().release(data.textureId);
+                }
+                if (data.resources != null) {
+                    data.resources.close();
+                }
             }
         });
         saveBuild();
@@ -586,7 +593,7 @@ public class EditBuildScreen extends ScrollableScreen {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
             int panelW = 200;
             int panelH = 100;
             int panelX = (this.width - panelW) / 2;
@@ -594,11 +601,11 @@ public class EditBuildScreen extends ScrollableScreen {
 
             panelH = panelH - (UIHelper.BUTTON_HEIGHT + (UIHelper.OUTER_PADDING * 2));
             UIHelper.drawPanel(graphics, panelX, panelY, panelW, panelH);
-            super.extractRenderState(graphics, mouseX, mouseY, delta);
+            super.extractRenderState(graphics);
 
             graphics.centeredText(this.font, this.title, this.width / 2, panelY + 8, Colors.TEXT_PRIMARY);
 
-            this.titleField.extractRenderState(graphics, mouseX, mouseY, delta);
+            this.titleField.extractRenderState(graphics);
         }
     }
 }

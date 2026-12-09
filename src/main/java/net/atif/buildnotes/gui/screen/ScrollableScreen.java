@@ -31,7 +31,7 @@ public abstract class ScrollableScreen extends BaseScreen {
     }
 
     protected abstract void initContent();
-    protected abstract void renderContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta);
+    protected abstract void renderContent(GuiGraphicsExtractor graphics);
     protected abstract int getTopMargin();
     protected abstract int getBottomMargin();
 
@@ -52,33 +52,40 @@ public abstract class ScrollableScreen extends BaseScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         int top = getTopMargin();
         int bottom = this.height - getBottomMargin();
         if (bottom <= top) return;
 
+        int yOffset = top - (int) Math.round(this.scrollY);
 
         graphics.enableScissor( 0, top, this.width, bottom);
 
         Matrix3x2fStack matrices = graphics.pose();
 
         matrices.pushMatrix();
-        // 1. Move origin to the top of the scrollable area.
-        matrices.translate(0.0f, (float) top);
-        // 2. Move origin up by the scroll amount.
-        matrices.translate(0.0f, (float) -this.scrollY);
-
-        int adjustedMouseY = (int)(mouseY - top + this.scrollY);
-        this.renderContent(graphics, mouseX, adjustedMouseY, delta);
+        matrices.translate(0.0f, (float) yOffset);
+        this.renderContent(graphics);
+        matrices.popMatrix();
 
         for (GuiEventListener widget : this.scrollableWidgets) {
-            if (widget instanceof Renderable drawable) {
-                drawable.extractRenderState(graphics, mouseX, adjustedMouseY, delta);
+            if (widget instanceof net.minecraft.client.gui.components.AbstractWidget abstractWidget) {
+                int originalY = abstractWidget.getY();
+                abstractWidget.setY(originalY + yOffset);
+                try {
+                    abstractWidget.extractRenderState(graphics);
+                } finally {
+                    abstractWidget.setY(originalY);
+                }
+            } else if (widget instanceof Renderable drawable) {
+                matrices.pushMatrix();
+                matrices.translate(0.0f, (float) yOffset);
+                drawable.extractRenderState(graphics);
+                matrices.popMatrix();
             }
         }
 
-        matrices.popMatrix();
         graphics.disableScissor();
 
         renderScrollbar(graphics);

@@ -40,7 +40,7 @@ public class ConfirmScreen extends BaseScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int panelW = Math.min(this.width - 80, 360);
         int panelH = 100;
         int panelX = (this.width - panelW) / 2;
@@ -48,7 +48,7 @@ public class ConfirmScreen extends BaseScreen {
 
         panelH = panelH - (UIHelper.BUTTON_HEIGHT + (UIHelper.OUTER_PADDING * 2));
         UIHelper.drawPanel(graphics, panelX, panelY, panelW, panelH);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
  
         int textMaxWidth = panelW - 24; // 12px padding on each side
         String trimmedMessage = this.font.plainSubstrByWidth(this.message.getString(), textMaxWidth);

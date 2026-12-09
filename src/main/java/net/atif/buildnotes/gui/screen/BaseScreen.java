@@ -21,7 +21,7 @@ public abstract class BaseScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context) {
         // We only need to draw the gradient, as the world is always rendered behind it.
         context.fillGradient(0, 0, this.width, this.height, Colors.GRADIENT_START, Colors.GRADIENT_END);
     }

@@ -77,7 +77,7 @@ public class NoteListWidget extends AbstractListWidget<NoteListWidget.NoteEntry>
 
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             int entryX = getX();
             int entryY = getY();
             int entryWidth = NoteListWidget.this.getRowWidth();

@@ -2,19 +2,18 @@ package net.atif.buildnotes.server.command;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.atif.buildnotes.Buildnotes;
 import net.atif.buildnotes.server.PermissionEntry;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.commands.Commands; 
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
 
 import java.util.ArrayList;
@@ -35,7 +34,7 @@ public class BuildNotesCommands {
         dispatcher.register(Commands.literal("buildnotes")
                 // Only server operators (or permission level 2+) can use these commands
                 // NEW
-                .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("allow")
                         .then(Commands.argument("players", GameProfileArgument.gameProfile())
                                 .executes(BuildNotesCommands::allowPlayer)))
@@ -45,7 +44,7 @@ public class BuildNotesCommands {
                 .then(Commands.literal("list")
                         .executes(BuildNotesCommands::listPlayers))
                 .then(Commands.literal("allow_all")
-                        .then(Commands.argument("enabled", BoolArgumentType.bool())
+                        .then(Commands.argument("enabled", BooleanArgument.bool())
                                 .executes(BuildNotesCommands::allowAll)))
         );
     }
@@ -136,7 +135,7 @@ public class BuildNotesCommands {
     }
 
     private static int allowAll(CommandContext<CommandSourceStack> context) {
-        boolean enabled = BoolArgumentType.getBool(context, "enabled");
+        boolean enabled = BooleanArgument.getBool(context, "enabled");
         CommandSourceStack source = context.getSource();
 
         Buildnotes.PERMISSION_MANAGER.setAllowAll(enabled);

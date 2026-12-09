@@ -16,7 +16,7 @@ public class TabButtonWidget extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         // Determine the background color based on the button's state
         int color;
         if (this.selected) {

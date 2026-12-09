@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -334,7 +335,7 @@ public class MultiLineTextFieldWidget implements Renderable, GuiEventListener, N
 
     // ---------- Rendering ----------
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int padding = 5;
         int contentX = this.x + padding;
         int contentY = this.y + padding;
@@ -1015,7 +1016,7 @@ public class MultiLineTextFieldWidget implements Renderable, GuiEventListener, N
     }
 
     @Override
-    public @NonNull NarrationPriority narrationPriority() {
+    public @NonNull NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
         return this.focused ? NarrationPriority.FOCUSED : NarrationPriority.NONE;
     }
 

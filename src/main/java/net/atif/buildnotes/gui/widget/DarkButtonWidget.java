@@ -14,7 +14,7 @@ public class DarkButtonWidget extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         int color;
         if (!this.active) {
             color = Colors.BUTTON_DISABLED;

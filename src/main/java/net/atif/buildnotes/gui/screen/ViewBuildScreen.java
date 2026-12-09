@@ -16,9 +16,10 @@ import net.atif.buildnotes.gui.widget.ReadOnlyMultiLineTextFieldWidget;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -34,7 +35,7 @@ public class ViewBuildScreen extends ScrollableScreen {
 
     private final Build build;
 
-    private record ImageData(Identifier textureId, int width, int height) {}
+    private record ImageData(Identifier textureId, TextureResources resources, int width, int height) {}
     private int currentImageIndex = 0;
     private final Map<String, ImageData> textureCache = new HashMap<>();
     private final Set<String> downloadingImages = new HashSet<>();
@@ -166,7 +167,7 @@ public class ViewBuildScreen extends ScrollableScreen {
     }
 
         @Override
-        protected void renderContent(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        protected void renderContent(GuiGraphicsExtractor context) {
             int contentWidth = (int) (this.width * BuildScreenLayouts.CONTENT_WIDTH_RATIO);
             int contentX = (this.width - contentWidth) / 2;
             int yPos = getTopMargin();
@@ -216,7 +217,7 @@ public class ViewBuildScreen extends ScrollableScreen {
                         int renderX = contentX + 2 + (boxWidth - renderWidth) / 2;
                         int renderY = yPos + 2 + (boxHeight - renderHeight) / 2;
 
-                        context.blit(RenderPipelines.GUI_TEXTURED, data.textureId, renderX, renderY, 0, 0, renderWidth, renderHeight, renderWidth, renderHeight);
+                        context.blit(GuiPipeline.TEXTURED, data.textureId, renderX, renderY, 0, 0, renderWidth, renderHeight, renderWidth, renderHeight);
                     } else {
                         context.centeredText(font, Component.literal("Error or missing image").withStyle(ChatFormatting.RED), this.width / 2, yPos + galleryBoxHeight / 2 - 4, Colors.TEXT_PRIMARY);
                     }
@@ -287,15 +288,16 @@ public class ViewBuildScreen extends ScrollableScreen {
                     .resolve(fileName);
 
             if (Files.exists(imagePath)) {
-                try (InputStream stream = Files.newInputStream(imagePath)) {
-                    NativeImage image = NativeImage.read(stream);
+                try (InputStream stream = Files.newInputStream(imagePath);
+                     NativeImage image = NativeImage.read(stream)) {
 
                     Identifier textureId = Identifier.fromNamespaceAndPath(Buildnotes.MOD_ID, "buildnotes_image_" + build.getId() + "_" + fileName.hashCode());
-                    DynamicTexture texture = new DynamicTexture(textureId::toString, image);
 
-                    this.minecraft.getTextureManager().register(textureId, texture);
+                    TextureResources resources = TextureResources.from2dImage(textureId::toString, image);
 
-                    ImageData data = new ImageData(textureId, image.getWidth(), image.getHeight());
+                    this.minecraft.getTextureManager().registerProvider(textureId, new ExternalTextureProvider(resources));
+
+                    ImageData data = new ImageData(textureId, resources, image.getWidth(), image.getHeight());
                     textureCache.put(fileName, data);
                     return data;
                 }

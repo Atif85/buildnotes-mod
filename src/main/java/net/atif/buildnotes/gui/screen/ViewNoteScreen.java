@@ -96,22 +96,22 @@ ViewNoteScreen extends BaseScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         int contentWidth = (int) (this.width * NoteScreenLayouts.CONTENT_WIDTH_RATIO);
         int contentX = (this.width - contentWidth) / 2;
         int bottomMargin = NoteScreenLayouts.getBottomMarginSingleRow();
 
         // --- Title Panel ---
-        UIHelper.drawPanel(context, contentX, NoteScreenLayouts.TOP_MARGIN, contentWidth, NoteScreenLayouts.TITLE_PANEL_HEIGHT);
-        this.titleArea.extractRenderState(context, mouseX, mouseY, delta);
+        UIHelper.drawPanel(graphics, contentX, NoteScreenLayouts.TOP_MARGIN, contentWidth, NoteScreenLayouts.TITLE_PANEL_HEIGHT);
+        this.titleArea.extractRenderState(graphics);
 
         // --- Content Panel ---
         int contentPanelY = NoteScreenLayouts.TOP_MARGIN + NoteScreenLayouts.TITLE_PANEL_HEIGHT + NoteScreenLayouts.PANEL_SPACING;
         int contentPanelBottom = this.height - bottomMargin;
-        UIHelper.drawPanel(context, contentX, contentPanelY, contentWidth, contentPanelBottom - contentPanelY);
-        this.contentArea.extractRenderState(context, mouseX, mouseY, delta);
+        UIHelper.drawPanel(graphics, contentX, contentPanelY, contentWidth, contentPanelBottom - contentPanelY);
+        this.contentArea.extractRenderState(graphics);
     }
 
     @Override

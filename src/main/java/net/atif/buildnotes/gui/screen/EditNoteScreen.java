@@ -172,8 +172,8 @@ public class EditNoteScreen extends BaseScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
 
         int contentWidth = (int) (this.width * NoteScreenLayouts.CONTENT_WIDTH_RATIO);
         int contentX = (this.width - contentWidth) / 2;
@@ -181,13 +181,13 @@ public class EditNoteScreen extends BaseScreen {
 
         // --- Title Panel ---
         UIHelper.drawPanel(context, contentX, NoteScreenLayouts.TOP_MARGIN, contentWidth, NoteScreenLayouts.TITLE_PANEL_HEIGHT);
-        this.titleField.extractRenderState(context, mouseX, mouseY, delta);
+        this.titleField.extractRenderState(context);
 
         // --- Content Panel ---
         int contentPanelY = NoteScreenLayouts.TOP_MARGIN + NoteScreenLayouts.TITLE_PANEL_HEIGHT + NoteScreenLayouts.PANEL_SPACING;
         int contentPanelBottom = this.height - bottomMargin;
         UIHelper.drawPanel(context, contentX, contentPanelY, contentWidth, contentPanelBottom - contentPanelY);
-        this.contentField.extractRenderState(context, mouseX, mouseY, delta);
+        this.contentField.extractRenderState(context);
 
         // Draw screen title
         context.centeredText(this.font, this.title, this.width / 2, 8, Colors.TEXT_PRIMARY);

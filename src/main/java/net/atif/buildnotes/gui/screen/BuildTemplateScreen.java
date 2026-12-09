@@ -91,7 +91,7 @@ public class BuildTemplateScreen extends ScrollableScreen {
     }
 
     @Override
-    protected void renderContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void renderContent(GuiGraphicsExtractor graphics) {
         if (templates.isEmpty()) {
             graphics.centeredText(this.font, Component.translatable("gui.buildnotes.template.empty"),
                     this.width / 2, BuildScreenLayouts.TEMPLATE_EMPTY_MESSAGE_Y, Colors.TEXT_MUTED);
@@ -99,8 +99,8 @@ public class BuildTemplateScreen extends ScrollableScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         int top = getTopMargin();
         int bottom = this.height - getBottomMargin();
         graphics.enableScissor(0, top, this.width, bottom);
@@ -194,7 +194,7 @@ public class BuildTemplateScreen extends ScrollableScreen {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
             int panelH = BuildScreenLayouts.TEMPLATE_PROMPT_HEIGHT;
             int panelW = Math.min(BuildScreenLayouts.TEMPLATE_PROMPT_WIDTH,
                     this.width - BuildScreenLayouts.TEMPLATE_PROMPT_MIN_HORIZONTAL_MARGIN * 2);
@@ -203,12 +203,12 @@ public class BuildTemplateScreen extends ScrollableScreen {
 
             panelH = panelH - (UIHelper.BUTTON_HEIGHT + (UIHelper.OUTER_PADDING * 2));
             UIHelper.drawPanel(graphics, panelX, panelY, panelW, panelH);
-            super.extractRenderState(graphics, mouseX, mouseY, delta);
+            super.extractRenderState(graphics);
 
             graphics.centeredText(this.font, this.title, this.width / 2,
                     panelY + BuildScreenLayouts.TEMPLATE_PROMPT_TITLE_Y, Colors.TEXT_PRIMARY);
 
-            this.nameField.extractRenderState(graphics, mouseX, mouseY, delta);
+            this.nameField.extractRenderState(graphics);
         }
     }
 }

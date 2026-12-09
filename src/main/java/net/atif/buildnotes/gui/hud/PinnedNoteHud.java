@@ -29,7 +29,7 @@ public class PinnedNoteHud {
     private static int cachedBoxHeight = 0;
     private static int cachedBoxWidth = 0;
 
-    public static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
 
         // Hide HUD if F1 is pressed, F3 is open, or a menu is open
@@ -117,7 +117,7 @@ public class PinnedNoteHud {
         Component fullTitleText = Component.literal(fullTitleStr).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
 
         FormattedText trimmedVisitable = client.font.substrByWidth(fullTitleText, textWidth);
-        cachedTitleText = Component.literal(trimmedVisitable.getString()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+        cachedTitleText = Component.literal(trimmedVisitable.getString(Integer.MAX_VALUE)).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
 
         // Content Wrapping
         String content = note.getContent() == null ? "" : note.getContent();

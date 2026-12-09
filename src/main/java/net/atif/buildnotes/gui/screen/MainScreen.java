@@ -264,12 +264,12 @@ public class MainScreen extends BaseScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
-        (currentTab == TabType.NOTES ? noteListWidget : buildListWidget).extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
+        (currentTab == TabType.NOTES ? noteListWidget : buildListWidget).extractRenderState(context);
 
         UIHelper.drawPanel(context, this.searchField.x - 2, this.searchField.y, this.searchField.width + 4, this.searchField.height);
 
-        this.searchField.extractRenderState(context, mouseX, mouseY, delta);
+        this.searchField.extractRenderState(context);
     }
 }
